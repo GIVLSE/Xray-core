@@ -36,7 +36,7 @@ Windows Wintun main:
 
 Old GH patch touches inbound allowed-network restriction, Mux worker, splitConn, hub, proto and JSON configuration. Do not blindly cherry-pick: upstream h2Params occupies proto tag 30; main removed common/mux/server.go and moved Multiplex. Need decide whether to retain feature based on authorized deployment usage and measured idle-session regression. Existing production branch remains intact. No port attempted in this phase.
 
-XHTTP splitConn.Close: upstream main returns writer error even when only reader close failed. Fixed in experimental branch; v26.11.9 already returns reader error correctly. Independently reconstructed standard-library-only isolated test run under local Go 1.23.2: unpatched 3/4 PASS (reader FAIL), fixed 4/4 PASS. Not a full source checkout or package test. No evidence of effect on previously observed production connectivity.
+XHTTP splitConn.Close: upstream main returns writer error even when only reader close failed. Fixed in experimental branch; Reinspection of the pinned v26.11.9 source confirmed the identical defect; the earlier claim that it was already fixed in that release was incorrect. The correction is now backported to gridhunter/26.11.9-gh-rc1. Independently reconstructed standard-library-only isolated test run under local Go 1.23.2: unpatched 3/4 PASS (reader FAIL), fixed 4/4 PASS. Not a full source checkout or package test. No evidence of effect on previously observed production connectivity.
 
 ## Priority upstream changes reviewed by subject
 
