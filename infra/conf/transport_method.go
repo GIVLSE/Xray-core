@@ -294,6 +294,8 @@ type SplitHTTPConfig struct {
 	Xmux                 XmuxConfig        `json:"xmux"`
 	DownloadSettings     *StreamConfig     `json:"downloadSettings"`
 	H2Params             json.RawMessage   `json:"h2Params"`
+	MuxKeepAliveSecs     Int32Range        `json:"muxKeepAliveSecs"`
+	MuxKeepAliveBytes    Int32Range        `json:"muxKeepAliveBytes"`
 	Extra                json.RawMessage   `json:"extra"`
 }
 
@@ -313,12 +315,27 @@ func newRangeConfig(input Int32Range) *splithttp.RangeConfig {
 	}
 }
 
+// rejectUnsupportedGHKeepAlive prevents silent loss of an active setting from
+// the previous GridHunter runtime. Zero values leave the extension disabled.
+func (c *SplitHTTPConfig) rejectUnsupportedGHKeepAlive() error {
+	if c.MuxKeepAliveSecs != (Int32Range{}) || c.MuxKeepAliveBytes != (Int32Range{}) {
+		return errors.New("GridHunter XHTTP muxKeepAliveSecs/muxKeepAliveBytes are not supported by this RC; use the previous GH runtime until compatibility is verified")
+	}
+	return nil
+}
+
 // Build implements Buildable.
 func (c *SplitHTTPConfig) Build() (proto.Message, error) {
+	if err := c.rejectUnsupportedGHKeepAlive(); err != nil {
+		return nil, err
+	}
 	if c.Extra != nil {
 		var extra SplitHTTPConfig
 		if err := json.Unmarshal(c.Extra, &extra); err != nil {
 			return nil, errors.New(`Failed to unmarshal "extra".`).Base(err)
+		}
+		if err := extra.rejectUnsupportedGHKeepAlive(); err != nil {
+			return nil, err
 		}
 		extra.Host = c.Host
 		extra.Path = c.Path
