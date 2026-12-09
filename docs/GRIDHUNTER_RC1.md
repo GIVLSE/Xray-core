@@ -15,6 +15,15 @@ Base: official v26.11.9 (676eaf66f8f05d4d558ee7a74b4736623d3feeb9). Chosen to re
 - API comparison verified exact patch contexts before write and seven changed files for the atomic backport. No claim of compile compatibility.
 - Stable v26.11.9 still had the same XHTTP close error; correction to prior report recorded in experimental branch.
 
+## 2026-12-09 evidence update
+
+- Existing RC1 HEAD before this update: 70dfebb3e433567e7c00710556d7720def742a65. Its legacy Keepalive guard is implemented; all eight full-package cases remain NOT RUN.
+- Re-ran the XHTTP close regression under Go 1.23.2 with byte-identical Git blobs: fixed connection.go 04933fa1ef28aa1d81b848467e740d258f83f537; test e3d30099bc526e35676ca2b23d4fef3d71e7487c; original 613e1f36b4f59330cfa940908860a66e9b41f845. Isolated named-file go test: fixed 4/4 PASS; original 3/4 PASS, reader case failed as expected. Not full-package or runtime testing.
+- Earlier HTTPUpgrade test reports have no reproduced stdout in this session; treat as REPORTED PASS until repeated.
+- Build script now validates structured go test evidence: exactly one run and pass for five top-level tests plus twelve subtests, and a pass for each of three packages. Missing, skipped, failed or duplicated expected results prevent a successful build verdict. Tests and build both use CGO_ENABLED=0. Python 3 is an explicit prerequisite. JSONL output and validator verdict are retained.
+- Local actual Go 1.23.2 fixture (not Xray source) produced 80 JSON events; validator accepted complete evidence and rejected missing subtest, duplicate pass, skip, missing package, failure, empty log, malformed log and missing run (9/9 checks). Bash syntax and Python syntax checks passed. Real dirty-checkout and unsupported Go rejection checks passed in a temporary Git repository.
+- Rechecked environment: Go 1.23.2 linux/amd64; GitHub DNS lookup failed during git ls-remote. No Xray source clone, Go 1.27 toolchain, full build or binary. No CI run intentionally requested. Production and older GH branch untouched.
+
 ## Release gates
 - Build pinned source with Go 1.27 and verified module dependencies on isolated lab. Run focused package tests and race tests, then full suite.
 - Validate actual GridHunter server configurations and existing client feeds using exact candidate binary; include VLESS/RAW, XHTTP, Hysteria, mixed-version tests, routing and accounting.
